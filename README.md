@@ -10,6 +10,7 @@
 - 应用卡片、详情弹窗、版本信息
 - 每款应用的**真实下载次数**（读取 GitHub Releases 官方 `download_count`）
 - 市场**浏览量**（访客徽章计数，图片形式，服务端统计）
+- **APK 安全校验**：详情页展示 SHA-256 校验值与文件大小，用户可复制核对
 - 桌面 / 手机响应式布局
 - **数据驱动**：应用清单独立放在 `apps.json`，加应用不用改页面代码
 
@@ -42,7 +43,9 @@
   "releaseRepo": "xxx",
   "releaseTag": "v1.0",
   "isNew": false,
-  "baseDownloads": 0
+  "baseDownloads": 0,
+  "sha256": "APK 文件的 SHA-256 校验值（可选，填了详情页会展示）",
+  "fileSize": 3.17
 }
 ```
 
@@ -57,6 +60,10 @@
 | `releaseRepo` | GitHub 仓库名，用于读取官方下载数；无则留空 |
 | `releaseTag` | 可选，只统计指定 tag 的下载数，避免同仓库多 Release 串数 |
 | `baseDownloads` | 冷启动基线下载数（无 Release 时显示） |
+| `sha256` | APK 的 SHA-256 校验值，详情页展示，提升下载可信度（网页应用可省略） |
+| `fileSize` | 文件大小（MB），与 sha256 配套显示 |
+
+> 生成校验值：`sha256sum 应用.apk`（Linux）或 `certutil -hashfile 应用.apk SHA256`（Windows）。应用更新后需重新计算并填写。
 
 > `index.html` 里也内嵌了一份相同数据作为兜底——仅在你**本地双击打开**文件（file:// 无法读取 apps.json）时生效。线上永远以 `apps.json` 为准，所以日常只需维护 `apps.json` 即可。若本地预览想看到最新数据，可同步更新内嵌的 `FALLBACK`。
 
