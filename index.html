@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0f1115">
+<title>Siwey 应用商店</title>
+<style>
+  :root {
+    --bg: #0f1115;
+    --bg-2: #171a21;
+    --bg-3: #1e222b;
+    --card: #1a1e26;
+    --card-hover: #222733;
+    --border: rgba(255,255,255,0.08);
+    --text: #f2f4f8;
+    --muted: #9aa3b2;
+    --accent: #4cc2ff;
+    --accent-2: #7b6cff;
+    --green: #3ddc97;
+    --shadow: 0 8px 30px rgba(0,0,0,0.4);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg); color: var(--text); min-height: 100vh;
+  }
+  button, input { font-family: inherit; }
+  a { color: inherit; text-decoration: none; }
+
+  /* 顶部栏 */
+  header {
+    position: sticky; top: 0; z-index: 50;
+    display: flex; align-items: center; gap: 20px;
+    padding: 14px 28px;
+    background: rgba(15,17,21,0.86);
+    backdrop-filter: blur(18px);
+    border-bottom: 1px solid var(--border);
+  }
+  .brand { display: flex; align-items: center; gap: 11px; font-size: 18px; font-weight: 700; letter-spacing: .5px; }
+  .brand .logo {
+    width: 34px; height: 34px; border-radius: 9px;
+    background: linear-gradient(145deg, var(--accent), var(--accent-2));
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 17px; color: #08121c;
+  }
+  .brand small { display: block; font-size: 10px; font-weight: 500; color: var(--muted); letter-spacing: 2px; }
+  .search {
+    flex: 1; max-width: 520px; margin-left: auto;
+    display: flex; align-items: center; gap: 9px;
+    background: var(--bg-3); border: 1px solid var(--border);
+    border-radius: 10px; padding: 9px 14px;
+  }
+  .search svg { width: 17px; height: 17px; color: var(--muted); flex: none; }
+  .search input {
+    flex: 1; background: none; border: none; outline: none; color: var(--text); font-size: 14px;
+  }
+  .search input::placeholder { color: #6b7484; }
+  .stat-chip {
+    display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--muted);
+    background: var(--bg-3); border: 1px solid var(--border); border-radius: 20px; padding: 8px 13px;
+  }
+  .stat-chip b { color: var(--text); font-variant-numeric: tabular-nums; }
+  .stat-chip .eye { color: var(--accent); }
+  .view-badge { height: 16px; vertical-align: middle; margin-left: 6px; border-radius: 3px; opacity: .9; }
+
+  .layout { display: flex; max-width: 1400px; margin: 0 auto; padding: 26px 28px 60px; gap: 28px; }
+
+  /* 侧边分类 */
+  aside { width: 190px; flex: none; }
+  aside .group-title { font-size: 11px; color: var(--muted); letter-spacing: 2px; margin: 6px 12px 12px; text-transform: uppercase; }
+  .cat {
+    display: flex; align-items: center; gap: 11px;
+    padding: 11px 13px; margin-bottom: 4px; border-radius: 10px;
+    cursor: pointer; color: var(--muted); font-size: 14px; transition: .18s;
+    border: 1px solid transparent;
+  }
+  .cat:hover { background: var(--bg-2); color: var(--text); }
+  .cat.active { background: linear-gradient(145deg, rgba(76,194,255,0.15), rgba(123,108,255,0.12)); color: #fff; border-color: rgba(76,194,255,0.25); }
+  .cat .emoji { font-size: 17px; width: 22px; text-align: center; }
+  .cat .count { margin-left: auto; font-size: 11px; color: var(--muted); background: var(--bg-3); padding: 2px 8px; border-radius: 10px; }
+
+  /* 主内容 */
+  main { flex: 1; min-width: 0; }
+  .hero {
+    background: linear-gradient(120deg, #1b2740 0%, #241d47 55%, #1a1f33 100%);
+    border: 1px solid var(--border); border-radius: 18px;
+    padding: 30px 32px; margin-bottom: 28px; position: relative; overflow: hidden;
+  }
+  .hero::after {
+    content: ""; position: absolute; right: -60px; top: -70px;
+    width: 260px; height: 260px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(76,194,255,0.25), transparent 70%);
+  }
+  .hero h1 { margin: 0 0 8px; font-size: 27px; letter-spacing: .5px; }
+  .hero p { margin: 0; color: #b9c4d6; font-size: 14px; max-width: 560px; line-height: 1.7; }
+  .hero .hero-stats { display: flex; gap: 26px; margin-top: 20px; }
+  .hero .hero-stats div { font-size: 12px; color: #9fb0c8; }
+  .hero .hero-stats b { display: block; font-size: 22px; color: #fff; font-variant-numeric: tabular-nums; margin-top: 3px; }
+
+  .section-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 16px; }
+  .section-head h2 { margin: 0; font-size: 20px; }
+  .section-head span { font-size: 13px; color: var(--muted); }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+  .app-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+    padding: 18px; cursor: pointer; transition: .2s; position: relative;
+  }
+  .app-card:hover { background: var(--card-hover); transform: translateY(-3px); box-shadow: var(--shadow); border-color: rgba(76,194,255,0.25); }
+  .app-top { display: flex; gap: 13px; align-items: flex-start; }
+  .app-icon {
+    width: 62px; height: 62px; border-radius: 15px; flex: none;
+    display: flex; align-items: center; justify-content: center; font-size: 30px;
+    box-shadow: inset 0 1px 2px rgba(255,255,255,0.15), 0 4px 12px rgba(0,0,0,0.3);
+  }
+  .app-meta { min-width: 0; flex: 1; }
+  .app-name { font-size: 15px; font-weight: 600; margin: 2px 0 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .app-dev { font-size: 11px; color: var(--accent); margin-bottom: 5px; }
+  .app-desc { font-size: 12px; color: var(--muted); line-height: 1.55; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .app-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 13px; }
+  .tag { font-size: 10px; color: var(--muted); background: var(--bg-3); border: 1px solid var(--border); padding: 3px 9px; border-radius: 8px; }
+  .app-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 15px; padding-top: 13px; border-top: 1px solid var(--border); }
+  .downloads { font-size: 11px; color: var(--muted); display: flex; align-items: center; gap: 5px; }
+  .downloads svg { width: 13px; height: 13px; }
+  .downloads b { color: var(--text); font-variant-numeric: tabular-nums; }
+  .install-btn {
+    border: none; cursor: pointer; font-size: 12px; font-weight: 600;
+    padding: 8px 16px; border-radius: 9px; color: #071019;
+    background: linear-gradient(145deg, #6fd3ff, var(--accent)); transition: .18s;
+  }
+  .install-btn:hover { filter: brightness(1.1); transform: scale(1.03); }
+  .install-btn.coming { background: var(--bg-3); color: var(--muted); cursor: default; }
+  .badge-new {
+    position: absolute; top: 14px; right: 14px; font-size: 10px; font-weight: 600;
+    color: var(--green); background: rgba(61,220,151,0.12); border: 1px solid rgba(61,220,151,0.3);
+    padding: 3px 8px; border-radius: 7px;
+  }
+
+  .empty { text-align: center; color: var(--muted); padding: 60px 20px; font-size: 14px; }
+
+  /* 详情弹窗 */
+  .overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(6px);
+    display: none; align-items: center; justify-content: center; z-index: 100; padding: 20px;
+  }
+  .overlay.show { display: flex; }
+  .modal {
+    background: var(--bg-2); border: 1px solid var(--border); border-radius: 20px;
+    width: 100%; max-width: 520px; padding: 28px; box-shadow: var(--shadow); position: relative;
+  }
+  .modal .close {
+    position: absolute; top: 16px; right: 16px; width: 30px; height: 30px; border-radius: 50%;
+    border: 1px solid var(--border); background: var(--bg-3); color: var(--muted);
+    cursor: pointer; font-size: 18px; line-height: 1;
+  }
+  .modal .m-top { display: flex; gap: 16px; align-items: center; margin-bottom: 20px; }
+  .modal .m-icon { width: 78px; height: 78px; border-radius: 18px; display: flex; align-items: center; justify-content: center; font-size: 38px; flex: none; }
+  .modal h3 { margin: 0 0 5px; font-size: 20px; }
+  .modal .m-dev { font-size: 12px; color: var(--accent); }
+  .modal .m-info { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 20px; }
+  .modal .m-info div { background: var(--bg-3); border: 1px solid var(--border); border-radius: 10px; padding: 12px; text-align: center; }
+  .modal .m-info span { display: block; font-size: 10px; color: var(--muted); margin-bottom: 5px; }
+  .modal .m-info b { font-size: 14px; font-variant-numeric: tabular-nums; }
+  .modal .m-desc { font-size: 13px; color: #c7d0de; line-height: 1.8; margin-bottom: 22px; }
+  .modal .m-actions { display: flex; gap: 10px; }
+  .modal .m-actions button { flex: 1; padding: 13px; border-radius: 11px; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .btn-primary { border: none; color: #071019; background: linear-gradient(145deg, #6fd3ff, var(--accent)); }
+  .btn-ghost { border: 1px solid var(--border); background: var(--bg-3); color: var(--text); }
+
+  footer { text-align: center; color: #5f6877; font-size: 11px; padding: 30px 20px 10px; line-height: 1.9; }
+  footer b { color: #8b95a5; }
+
+  @media (max-width: 720px) {
+    header { padding: 12px 16px; gap: 12px; flex-wrap: wrap; }
+    .stat-chip { display: none; }
+    .layout { flex-direction: column; padding: 18px 16px 50px; gap: 18px; }
+    aside { width: 100%; }
+    aside .group-title { display: none; }
+    .cats-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+    .cat { flex: none; margin: 0; padding: 9px 13px; }
+    .cat .count { display: none; }
+    .hero { padding: 22px; }
+    .hero h1 { font-size: 22px; }
+    .grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="logo">S</div>
+    <div>Siwey 商店<small>APP STORE</small></div>
+  </div>
+  <div class="search">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>
+    <input id="searchInput" type="text" placeholder="搜索应用…" autocomplete="off">
+  </div>
+  <div class="stat-chip"><span class="eye">◉</span> 浏览 <span data-view-badge id="siteViews"></span></div>
+</header>
+
+<div class="layout">
+  <aside>
+    <div class="group-title">分类</div>
+    <div id="catList"></div>
+  </aside>
+
+  <main>
+    <div class="hero">
+      <h1>发现好用的小工具</h1>
+      <p>这里收录了我开发的各类实用小应用。全部免费、无广告、注重隐私。挑一个试试吧。</p>
+      <div class="hero-stats">
+        <div>上架应用<b id="heroApps">0</b></div>
+        <div>累计下载<b id="heroDownloads">0</b></div>
+        <div>商店浏览<span data-view-badge id="heroViews" style="display:inline-block;vertical-align:middle"></span></div>
+      </div>
+    </div>
+
+    <div class="section-head">
+      <h2 id="sectionTitle">全部应用</h2>
+      <span id="sectionSubtitle">共 0 款</span>
+    </div>
+    <div class="grid" id="appGrid"></div>
+  </main>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="modal" id="modal"></div>
+</div>
+
+<footer>
+  作者 <b>Siwey</b> · QQ <b>654876800</b><br>
+  本站应用均为个人开发，免费使用 · 数据仅用于统计，不收集个人信息
+</footer>
+
+<script>
+/* ============================================================
+   Siwey 应用商店 — 配置区
+   ============================================================
+   添加新应用：在下面的 APPS 数组里增加一个对象即可。
+   downloadUrl 填 GitHub Releases 的下载链接；留空则显示"即将上架"。
+   分类 category 对应侧边栏，可自由新增。
+   ============================================================ */
+
+var CONFIG = {
+  // GitHub 用户名 / API（用于读取 Releases 的真实下载数，无需 token）
+  ghUser: "asirshop",
+  ghApi: "https://api.github.com",
+  // 商店在线地址（用于访客浏览徽章计数）
+  siteUrl: "https://asirshop.github.io/appstore/",
+  storeName: "Siwey 应用商店"
+};
+
+var APPS = [
+  {
+    id: " LiteBrowser".trim(),
+    name: "轻阅浏览器 LiteBrowser",
+    developer: "Siwey",
+    category: "阅读资讯",
+    emoji: "📖",
+    color: "linear-gradient(145deg,#5b8cff,#7b6cff)",
+    desc: "面向小说阅读的轻量 Android 浏览器。四层广告拦截、清爽阅读模式、听书、AI 助手与扫码。",
+    version: "2.0",
+    tags: ["小说阅读", "广告拦截", "听书", "Kotlin"],
+    downloadUrl: "https://github.com/asirshop/LiteBrowser/releases/download/v2.0/LiteBrowser-v2.0-release.apk",
+    sourceUrl: "https://github.com/asirshop/LiteBrowser",
+    releaseRepo: "LiteBrowser",
+    isNew: false,
+    baseDownloads: 2
+  },
+  {
+    id: "winamper-player",
+    name: "WINAMPER 金玉版",
+    developer: "Siwey",
+    category: "影音音乐",
+    emoji: "🎵",
+    color: "linear-gradient(145deg,#ffb457,#ff6b9d)",
+    desc: "3.7MB 轻量音乐播放器，支持本地 FLAC/MP3、在线搜索、10 段均衡器与 5 种频谱。免登录无广告，单文件网页版跨全平台。",
+    version: "1.9.30",
+    tags: ["音乐播放", "均衡器", "频谱", "离线"],
+    downloadUrl: "https://github.com/asirshop/winamper-player/releases/download/v1.9.30/winamper-gold-v1.9.30.apk",
+    sourceUrl: "https://github.com/asirshop/winamper-player",
+    releaseRepo: "winamper-player",
+    isNew: true,
+    baseDownloads: 3
+  },
+  {
+    id: "minidos",
+    name: "MiniDOS 智能体系统",
+    developer: "Siwey",
+    category: "系统工具",
+    emoji: "🖥️",
+    color: "linear-gradient(145deg,#3ddc97,#4cc2ff)",
+    desc: "汉字第一公民的智能体操作系统。自编译内核 + 自研桌面 + 成长型智能体，附 Android 端组件。",
+    version: "1.0",
+    tags: ["操作系统", "智能体", "开源", "极客"],
+    downloadUrl: "https://github.com/asirshop/minidos/releases/download/v1.0/minidos.iso",
+    sourceUrl: "https://github.com/asirshop/minidos",
+    releaseRepo: "minidos",
+    isNew: false,
+    baseDownloads: 7
+  },
+  {
+    id: "vibe-care",
+    name: "静息 · 助眠放松",
+    developer: "Siwey",
+    category: "健康生活",
+    emoji: "🧘",
+    color: "linear-gradient(145deg,#ff8fb4,#b95cff)",
+    desc: "振动按摩、白噪音与呼吸引导三合一。助眠、减压、碎片化放松，随时随地。（在线网页版）",
+    version: "1.0.0",
+    tags: ["振动", "白噪音", "呼吸引导", "网页版"],
+    downloadUrl: "https://ab6cddccd65299df0.app.workbuddy.host/?sharecode=3DGQPISNHS",
+    sourceUrl: "",
+    releaseRepo: "",
+    isNew: false,
+    baseDownloads: 0
+  }
+];
+
+/* ============================================================
+   计数模块（本地演示 + 可插拔后端）
+   ============================================================ */
+var Stats = {
+  KEY: "siwey_store_stats_v2",
+  data: null,
+  remoteDownloads: {},   // 从 GitHub Releases 读取的真实下载数
+  viewsLoaded: false,
+  init: function () {
+    try { this.data = JSON.parse(localStorage.getItem(this.KEY)); } catch (e) {}
+    if (!this.data) this.data = { downloads: {} };
+    if (!this.data.downloads) this.data.downloads = {};
+    this.fetchReleaseDownloads();
+    this.fetchViews();
+  },
+  save: function () {
+    try { localStorage.setItem(this.KEY, JSON.stringify(this.data)); } catch (e) {}
+  },
+  // 读取 GitHub Releases 的真实下载数（官方 API，匿名可读，支持跨域）
+  fetchReleaseDownloads: function () {
+    var self = this;
+    APPS.forEach(function (a) {
+      if (!a.releaseRepo) return;
+      var url = CONFIG.ghApi + "/repos/" + CONFIG.ghUser + "/" + a.releaseRepo + "/releases";
+      fetch(url, { headers: { "Accept": "application/vnd.github+json" } })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (rels) {
+          if (!rels || !rels.length) return;
+          var sum = 0;
+          rels.forEach(function (rel) {
+            (rel.assets || []).forEach(function (as) { sum += (as.download_count || 0); });
+          });
+          self.remoteDownloads[a.id] = sum;
+          renderApps(); renderStats();
+        })
+        .catch(function () {});
+    });
+  },
+  // 浏览量：动态插入访客徽章图片（图片请求不受跨域限制，服务端计数）
+  fetchViews: function () {
+    if (this.viewsLoaded) return;
+    this.viewsLoaded = true;
+    var badge = "https://visitor-badge.laobi.icu/badge?page_id=" +
+      CONFIG.ghUser + ".appstore&title=views&color=4cc2ff&label_color=1e222b";
+    var els = document.querySelectorAll("[data-view-badge]");
+    Array.prototype.forEach.call(els, function (el) {
+      var img = document.createElement("img");
+      img.className = "view-badge";
+      img.src = badge + "&_=" + Date.now();
+      img.alt = "浏览量";
+      el.appendChild(img);
+    });
+  },
+  getViews: function () { return "·"; },
+  getDownloads: function (a) {
+    var remote = this.remoteDownloads[a.id];
+    if (typeof remote === "number") return remote + (this.data.downloads[a.id] || 0);
+    return (a.baseDownloads || 0) + (this.data.downloads[a.id] || 0);
+  },
+  addDownload: function (id) {
+    this.data.downloads[id] = (this.data.downloads[id] || 0) + 1;
+    this.save();
+  },
+  totalDownloads: function () {
+    var t = 0;
+    APPS.forEach(function (a) { t += Stats.getDownloads(a); });
+    return t;
+  }
+};
+
+/* ============================================================
+   渲染逻辑
+   ============================================================ */
+var currentCat = "全部";
+var keyword = "";
+
+// 内联 SVG 图标（不依赖 emoji 字体，跨平台一致）
+var ICONS = {
+  "🧘": '<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.8A8.6 8.6 0 0 1 9.2 3.5 8.6 8.6 0 1 0 20.5 14.8z"/><path d="M18 3v3.2M16.4 4.6h3.2"/></svg>',
+  "🍅": '<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 13V9m0 4l3 2M9.5 2.5h5"/></svg>',
+  "🔳": '<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="#fff" stroke-width="1.7" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM21 14v3m-4 4h4"/></svg>',
+  "🧭": '<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="#fff" stroke-width="1.7" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2.2 5-5 2.2 2.2-5z"/></svg>',
+  "📖": '<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-2.2-1.6-5-2-8-1v14c3-1 5.8-.6 8 1 2.2-1.6 5-2 8-1V5c-3-1-5.8-.6-8 1z"/><path d="M12 6v14"/></svg>',
+  "🎵": '<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>',
+  "🖥️": '<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M7 9l3 2-3 2M13 13h4"/></svg>',
+  "📱": '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
+  "▦": '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>'
+};
+function iconFor(k, size) {
+  var s = ICONS[k] || "";
+  if (size && s) s = s.replace(/width="\d+" height="\d+"/, 'width="' + size + '" height="' + size + '"');
+  return s || k;
+}
+
+function fmt(n) {
+  if (n >= 10000) return (n / 10000).toFixed(1) + "万";
+  return String(n);
+}
+
+function categories() {
+  var set = {};
+  APPS.forEach(function (a) { set[a.category] = (set[a.category] || 0) + 1; });
+  return set;
+}
+
+function renderCategories() {
+  var cats = categories();
+  var html = '<div class="cat' + (currentCat === "全部" ? " active" : "") + '" data-cat="全部">' +
+    '<span class="emoji">' + iconFor("📱") + '</span>全部<span class="count">' + APPS.length + '</span></div>';
+  for (var c in cats) {
+    html += '<div class="cat' + (currentCat === c ? " active" : "") + '" data-cat="' + c + '">' +
+      '<span class="emoji">' + iconFor("▦") + '</span>' + c + '<span class="count">' + cats[c] + '</span></div>';
+  }
+  document.getElementById("catList").innerHTML = html;
+  Array.prototype.forEach.call(document.querySelectorAll(".cat"), function (el) {
+    el.addEventListener("click", function () {
+      currentCat = el.getAttribute("data-cat");
+      renderCategories();
+      renderApps();
+    });
+  });
+}
+
+function filteredApps() {
+  return APPS.filter(function (a) {
+    var catOk = currentCat === "全部" || a.category === currentCat;
+    var kwOk = !keyword || (a.name + a.desc + a.tags.join("")).toLowerCase().indexOf(keyword.toLowerCase()) >= 0;
+    return catOk && kwOk;
+  });
+}
+
+function renderApps() {
+  var list = filteredApps();
+  document.getElementById("sectionTitle").textContent = currentCat === "全部" ? "全部应用" : currentCat;
+  document.getElementById("sectionSubtitle").textContent = "共 " + list.length + " 款";
+  var grid = document.getElementById("appGrid");
+  if (!list.length) {
+    grid.innerHTML = '<div class="empty" style="grid-column:1/-1">没有找到相关应用</div>';
+    return;
+  }
+  var html = "";
+  list.forEach(function (a) {
+    var dl = Stats.getDownloads(a);
+    var canInstall = !!a.downloadUrl;
+    html += '<div class="app-card" data-id="' + a.id + '">' +
+      (a.isNew ? '<span class="badge-new">NEW</span>' : '') +
+      '<div class="app-top">' +
+        '<div class="app-icon" style="background:' + a.color + '">' + iconFor(a.emoji, 34) + '</div>' +
+        '<div class="app-meta">' +
+          '<div class="app-name">' + a.name + '</div>' +
+          '<div class="app-dev">' + a.developer + '</div>' +
+          '<div class="app-desc">' + a.desc + '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="app-tags">' + a.tags.map(function (t) { return '<span class="tag">' + t + '</span>'; }).join("") + '</div>' +
+      '<div class="app-foot">' +
+        '<div class="downloads"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v3h16v-3"/></svg><b>' + fmt(dl) + '</b> 下载</div>' +
+        '<button class="install-btn' + (canInstall ? '' : ' coming') + '" data-install="' + a.id + '">' + (canInstall ? '获取' : '即将上架') + '</button>' +
+      '</div>' +
+    '</div>';
+  });
+  grid.innerHTML = html;
+
+  Array.prototype.forEach.call(grid.querySelectorAll(".app-card"), function (card) {
+    card.addEventListener("click", function (e) {
+      if (e.target.getAttribute("data-install")) return;
+      openModal(card.getAttribute("data-id"));
+    });
+  });
+  Array.prototype.forEach.call(grid.querySelectorAll("[data-install]"), function (btn) {
+    btn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      var id = btn.getAttribute("data-install");
+      var app = APPS.filter(function (x) { return x.id === id; })[0];
+      if (app && app.downloadUrl) {
+        Stats.addDownload(id);
+        renderStats();
+        renderApps();
+        window.open(app.downloadUrl, "_blank");
+      }
+    });
+  });
+}
+
+function renderStats() {
+  document.getElementById("heroApps").textContent = APPS.length;
+  document.getElementById("heroDownloads").textContent = fmt(Stats.totalDownloads());
+}
+
+function openModal(id) {
+  var a = APPS.filter(function (x) { return x.id === id; })[0];
+  if (!a) return;
+  var dl = Stats.getDownloads(a);
+  var canInstall = !!a.downloadUrl;
+  var html =
+    '<button class="close" id="modalClose">×</button>' +
+    '<div class="m-top">' +
+      '<div class="m-icon" style="background:' + a.color + '">' + iconFor(a.emoji, 42) + '</div>' +
+      '<div><h3>' + a.name + '</h3><div class="m-dev">' + a.developer + ' · 版本 ' + a.version + '</div></div>' +
+    '</div>' +
+    '<div class="m-info">' +
+      '<div><span>分类</span><b>' + a.category + '</b></div>' +
+      '<div><span>下载量</span><b>' + fmt(dl) + '</b></div>' +
+      '<div><span>版本</span><b>v' + a.version + '</b></div>' +
+    '</div>' +
+    '<div class="m-desc">' + a.desc + '<br><br>标签：' + a.tags.join(" · ") + '</div>' +
+    '<div class="m-actions">' +
+      '<button class="' + (canInstall ? 'btn-primary' : 'btn-ghost') + '" data-m-install="' + a.id + '" ' + (canInstall ? '' : 'disabled') + '>' + (canInstall ? '下载安装' : '即将上架') + '</button>' +
+      (a.sourceUrl ? '<button class="btn-ghost" data-m-source="' + a.sourceUrl + '">查看源码</button>' : '') +
+    '</div>';
+  document.getElementById("modal").innerHTML = html;
+  document.getElementById("overlay").classList.add("show");
+  document.getElementById("modal").querySelector(".close").addEventListener("click", closeModal);
+  var mi = document.querySelector("[data-install], [data-m-install]");
+  var mInstall = document.getElementById("modal").querySelector("[data-m-install]");
+  if (mInstall && canInstall) {
+    mInstall.addEventListener("click", function () {
+      Stats.addDownload(id); renderStats(); renderApps(); closeModal();
+      window.open(a.downloadUrl, "_blank");
+    });
+  }
+}
+
+function closeModal() { document.getElementById("overlay").classList.remove("show"); }
+document.getElementById("overlay").addEventListener("click", function (e) {
+  if (e.target === this) closeModal();
+});
+
+document.getElementById("searchInput").addEventListener("input", function (e) {
+  keyword = e.target.value.trim();
+  currentCat = "全部";
+  renderCategories();
+  renderApps();
+});
+
+// 初始化
+Stats.init();
+renderCategories();
+renderApps();
+renderStats();
+</script>
+</body>
+</html>
