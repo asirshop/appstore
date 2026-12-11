@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0f1115">
-<title>Siwey 应用商店</title>
+<title>Siwey 应用市场</title>
 <style>
   :root {
     --bg: #0f1115;
@@ -192,7 +192,7 @@
 <header>
   <div class="brand">
     <div class="logo">S</div>
-    <div>Siwey 商店<small>APP STORE</small></div>
+    <div>Siwey 市场<small>APP MARKET</small></div>
   </div>
   <div class="search">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>
@@ -214,7 +214,7 @@
       <div class="hero-stats">
         <div>上架应用<b id="heroApps">0</b></div>
         <div>累计下载<b id="heroDownloads">0</b></div>
-        <div>商店浏览<span data-view-badge id="heroViews" style="display:inline-block;vertical-align:middle"></span></div>
+        <div>市场浏览<span data-view-badge id="heroViews" style="display:inline-block;vertical-align:middle"></span></div>
       </div>
     </div>
 
@@ -237,105 +237,131 @@
 
 <script>
 /* ============================================================
-   Siwey 应用商店 — 配置区
-   ============================================================
-   添加新应用：在下面的 APPS 数组里增加一个对象即可。
-   downloadUrl 填 GitHub Releases 的下载链接；留空则显示"即将上架"。
-   分类 category 对应侧边栏，可自由新增。
+   Siwey 应用市场 — 数据区（apps.json 驱动）
+   ------------------------------------------------------------
+   应用数据统一放在同目录的 apps.json，页面启动时异步读取。
+   新增/修改应用：只改 apps.json 即可，无需动本文件。
+   本地直接双击打开时因浏览器限制无法读 apps.json，
+   会自动使用下方内嵌的兜底数据，保证预览正常。
    ============================================================ */
 
 var CONFIG = {
-  // GitHub 用户名 / API（用于读取 Releases 的真实下载数，无需 token）
   ghUser: "asirshop",
   ghApi: "https://api.github.com",
-  // 商店在线地址（用于访客浏览徽章计数）
   siteUrl: "https://asirshop.github.io/appstore/",
-  storeName: "Siwey 应用商店"
+  storeName: "Siwey 应用市场"
 };
 
-var APPS = [
-  {
-    id: " LiteBrowser".trim(),
-    name: "轻阅浏览器 LiteBrowser",
-    developer: "Siwey",
-    category: "阅读资讯",
-    emoji: "📖",
-    color: "linear-gradient(145deg,#5b8cff,#7b6cff)",
-    desc: "面向小说阅读的轻量 Android 浏览器。四层广告拦截、清爽阅读模式、听书、AI 助手与扫码。",
-    version: "2.0",
-    tags: ["小说阅读", "广告拦截", "听书", "Kotlin"],
-    downloadUrl: "https://github.com/asirshop/LiteBrowser/releases/download/v2.0/LiteBrowser-v2.0-release.apk",
-    sourceUrl: "https://github.com/asirshop/LiteBrowser",
-    releaseRepo: "LiteBrowser",
-    isNew: false,
-    baseDownloads: 2
+// 内嵌兜底数据（仅本地 file:// 打开时使用；线上以 apps.json 为准）
+var FALLBACK = {
+  "config": {
+    "ghUser": "asirshop",
+    "ghApi": "https://api.github.com",
+    "siteUrl": "https://asirshop.github.io/appstore/",
+    "storeName": "Siwey 应用市场"
   },
-  {
-    id: "winamper-player",
-    name: "WINAMPER 金玉版",
-    developer: "Siwey",
-    category: "影音音乐",
-    emoji: "🎵",
-    color: "linear-gradient(145deg,#ffb457,#ff6b9d)",
-    desc: "3.7MB 轻量音乐播放器，支持本地 FLAC/MP3、在线搜索、10 段均衡器与 5 种频谱。免登录无广告，单文件网页版跨全平台。",
-    version: "1.9.30",
-    tags: ["音乐播放", "均衡器", "频谱", "离线"],
-    downloadUrl: "https://github.com/asirshop/winamper-player/releases/download/v1.9.30/winamper-gold-v1.9.30.apk",
-    sourceUrl: "https://github.com/asirshop/winamper-player",
-    releaseRepo: "winamper-player",
-    isNew: true,
-    baseDownloads: 3
-  },
-  {
-    id: "mini-games",
-    name: "小游戏合集",
-    developer: "Siwey",
-    category: "休闲娱乐",
-    emoji: "🎮",
-    color: "linear-gradient(145deg,#ff9a56,#ff5c8a)",
-    desc: "25 款经典网页小游戏合集：2048、贪吃蛇、俄罗斯方块、五子棋、扫雷、数独、超级玛丽等。打开即玩，进度本地保存，无需安装。",
-    version: "1.0",
-    tags: ["25款游戏", "即点即玩", "离线可用", "进度保存"],
-    downloadUrl: "https://a7070d5d654109079.app.workbuddy.host/?sharecode=PXUQIRUVNX",
-    sourceUrl: "",
-    releaseRepo: "",
-    isNew: true,
-    baseDownloads: 0
-  },
-  {
-    id: "barcode-scanner",
-    name: "扫码识别 Barcode",
-    developer: "Siwey",
-    category: "实用工具",
-    emoji: "🔳",
-    color: "linear-gradient(145deg,#4cc2ff,#3d8bff)",
-    desc: "开源扫码识别 App。摄像头/USB 扫描枪双模式、连续/单次扫码、历史记录与 CSV 导出、重码报警。无广告无联网，纯本地识别。",
-    version: "1.9",
-    tags: ["条码扫码", "USB扫描枪", "CSV导出", "离线"],
-    downloadUrl: "https://gitee.com/siwey/barcode-scanner/releases/download/v1.9/%E6%89%AB%E7%A0%81%E8%AF%86%E5%88%AB-%E7%B2%BE%E7%AE%80%E7%89%88-v1.9-release.apk",
-    sourceUrl: "https://gitee.com/siwey/barcode-scanner",
-    releaseRepo: "",
-    isNew: true,
-    baseDownloads: 0
-  },
-  {
-    id: "vibe-care",
-    name: "静息 · 助眠放松",
-    developer: "Siwey",
-    category: "健康生活",
-    emoji: "🧘",
-    color: "linear-gradient(145deg,#ff8fb4,#b95cff)",
-    desc: "振动按摩、白噪音与呼吸引导三合一。助眠、减压、碎片化放松。Android 安装包，内置完整功能，无需联网。",
-    version: "1.0.0",
-    tags: ["振动", "白噪音", "呼吸引导", "APK"],
-    downloadUrl: "https://github.com/asirshop/appstore/releases/download/vibecare-v1.0.0/vibe-care-v1.0.0.apk",
-    sourceUrl: "https://github.com/asirshop/appstore/releases/tag/vibecare-v1.0.0",
-    releaseRepo: "appstore",
-    releaseTag: "vibecare-v1.0.0",
-    isNew: true,
-    baseDownloads: 0
-  }
-];
+  "apps": [
+    {
+      "id": "LiteBrowser",
+      "name": "轻阅浏览器 LiteBrowser",
+      "developer": "Siwey",
+      "category": "阅读资讯",
+      "emoji": "📖",
+      "color": "linear-gradient(145deg,#5b8cff,#7b6cff)",
+      "desc": "面向小说阅读的轻量 Android 浏览器。四层广告拦截、清爽阅读模式、听书、AI 助手与扫码。",
+      "version": "2.0",
+      "tags": ["小说阅读", "广告拦截", "听书", "Kotlin"],
+      "downloadUrl": "https://github.com/asirshop/LiteBrowser/releases/download/v2.0/LiteBrowser-v2.0-release.apk",
+      "sourceUrl": "https://github.com/asirshop/LiteBrowser",
+      "releaseRepo": "LiteBrowser",
+      "isNew": false,
+      "baseDownloads": 2
+    },
+    {
+      "id": "winamper-player",
+      "name": "WINAMPER 金玉版",
+      "developer": "Siwey",
+      "category": "影音音乐",
+      "emoji": "🎵",
+      "color": "linear-gradient(145deg,#ffb457,#ff6b9d)",
+      "desc": "3.7MB 轻量音乐播放器，支持本地 FLAC/MP3、在线搜索、10 段均衡器与 5 种频谱。免登录无广告，单文件网页版跨全平台。",
+      "version": "1.9.30",
+      "tags": ["音乐播放", "均衡器", "频谱", "离线"],
+      "downloadUrl": "https://github.com/asirshop/winamper-player/releases/download/v1.9.30/winamper-gold-v1.9.30.apk",
+      "sourceUrl": "https://github.com/asirshop/winamper-player",
+      "releaseRepo": "winamper-player",
+      "isNew": true,
+      "baseDownloads": 3
+    },
+    {
+      "id": "mini-games",
+      "name": "小游戏合集",
+      "developer": "Siwey",
+      "category": "休闲娱乐",
+      "emoji": "🎮",
+      "color": "linear-gradient(145deg,#ff9a56,#ff5c8a)",
+      "desc": "25 款经典网页小游戏合集：2048、贪吃蛇、俄罗斯方块、五子棋、扫雷、数独、超级玛丽等。打开即玩，进度本地保存，无需安装。",
+      "version": "1.0",
+      "tags": ["25款游戏", "即点即玩", "离线可用", "进度保存"],
+      "downloadUrl": "https://a7070d5d654109079.app.workbuddy.host/?sharecode=PXUQIRUVNX",
+      "sourceUrl": "",
+      "releaseRepo": "",
+      "isNew": true,
+      "baseDownloads": 0
+    },
+    {
+      "id": "barcode-scanner",
+      "name": "扫码识别 Barcode",
+      "developer": "Siwey",
+      "category": "实用工具",
+      "emoji": "🔳",
+      "color": "linear-gradient(145deg,#4cc2ff,#3d8bff)",
+      "desc": "开源扫码识别 App。摄像头/USB 扫描枪双模式、连续/单次扫码、历史记录与 CSV 导出、重码报警。无广告无联网，纯本地识别。",
+      "version": "1.9",
+      "tags": ["条码扫码", "USB扫描枪", "CSV导出", "离线"],
+      "downloadUrl": "https://gitee.com/siwey/barcode-scanner/releases/download/v1.9/%E6%89%AB%E7%A0%81%E8%AF%86%E5%88%AB-%E7%B2%BE%E7%AE%80%E7%89%88-v1.9-release.apk",
+      "sourceUrl": "https://gitee.com/siwey/barcode-scanner",
+      "releaseRepo": "",
+      "isNew": true,
+      "baseDownloads": 0
+    },
+    {
+      "id": "vibe-care",
+      "name": "静息 · 助眠放松",
+      "developer": "Siwey",
+      "category": "健康生活",
+      "emoji": "🧘",
+      "color": "linear-gradient(145deg,#ff8fb4,#b95cff)",
+      "desc": "振动按摩、白噪音与呼吸引导三合一。助眠、减压、碎片化放松。Android 安装包，内置完整功能，无需联网。",
+      "version": "1.0.0",
+      "tags": ["振动", "白噪音", "呼吸引导", "APK"],
+      "downloadUrl": "https://github.com/asirshop/appstore/releases/download/vibecare-v1.0.0/vibe-care-v1.0.0.apk",
+      "sourceUrl": "https://github.com/asirshop/appstore/releases/tag/vibecare-v1.0.0",
+      "releaseRepo": "appstore",
+      "releaseTag": "vibecare-v1.0.0",
+      "isNew": true,
+      "baseDownloads": 0
+    }
+  ]
+};
+
+var APPS = [];
+
+// 启动：优先读 apps.json，失败则用兜底数据
+function bootstrap() {
+  fetch('./apps.json?_=' + Date.now())
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (d) {
+      if (d && d.apps && d.apps.length) {
+        if (d.config) CONFIG = d.config;
+        APPS = d.apps;
+      } else {
+        APPS = FALLBACK.apps;
+      }
+      startApp();
+    })
+    .catch(function () { APPS = FALLBACK.apps; startApp(); });
+}
 
 /* ============================================================
    计数模块（本地演示 + 可插拔后端）
@@ -578,11 +604,13 @@ document.getElementById("searchInput").addEventListener("input", function (e) {
   renderApps();
 });
 
-// 初始化
-Stats.init();
-renderCategories();
-renderApps();
-renderStats();
+function startApp() {
+  Stats.init();
+  renderCategories();
+  renderApps();
+  renderStats();
+}
+bootstrap();
 </script>
 </body>
 </html>
