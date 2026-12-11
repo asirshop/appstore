@@ -293,13 +293,14 @@ var APPS = [
     category: "健康生活",
     emoji: "🧘",
     color: "linear-gradient(145deg,#ff8fb4,#b95cff)",
-    desc: "振动按摩、白噪音与呼吸引导三合一。助眠、减压、碎片化放松，随时随地。（在线网页版）",
+    desc: "振动按摩、白噪音与呼吸引导三合一。助眠、减压、碎片化放松。Android 安装包，内置完整功能，无需联网。",
     version: "1.0.0",
-    tags: ["振动", "白噪音", "呼吸引导", "网页版"],
-    downloadUrl: "https://ab6cddccd65299df0.app.workbuddy.host/?sharecode=3DGQPISNHS",
-    sourceUrl: "",
-    releaseRepo: "",
-    isNew: false,
+    tags: ["振动", "白噪音", "呼吸引导", "APK"],
+    downloadUrl: "https://github.com/asirshop/appstore/releases/download/vibecare-v1.0.0/vibe-care-v1.0.0.apk",
+    sourceUrl: "https://github.com/asirshop/appstore/releases/tag/vibecare-v1.0.0",
+    releaseRepo: "appstore",
+    releaseTag: "vibecare-v1.0.0",
+    isNew: true,
     baseDownloads: 0
   }
 ];
@@ -333,7 +334,11 @@ var Stats = {
         .then(function (rels) {
           if (!rels || !rels.length) return;
           var sum = 0;
-          rels.forEach(function (rel) {
+          // 若指定 releaseTag，只统计对应 release，避免同仓库其他 release 串数
+          var targets = a.releaseTag
+            ? rels.filter(function (rel) { return rel.tag_name === a.releaseTag; })
+            : rels;
+          targets.forEach(function (rel) {
             (rel.assets || []).forEach(function (as) { sum += (as.download_count || 0); });
           });
           self.remoteDownloads[a.id] = sum;
